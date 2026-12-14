@@ -10,6 +10,55 @@ habilitações de crédito de outros credores. **Não leia os autos com a IA.** 
 scripts fazem a triagem pelo carimbo do e-SAJ de cada página. A IA só entra no
 fim, sobre o material já filtrado.
 
+## Antes de começar
+
+**Só funciona com acesso ao terminal do computador da usuária** (Claude Code,
+Codex, Gemini CLI...). Os autos são grandes demais e sigilosos. Se você é uma IA
+de navegador ou não consegue rodar comandos, pare e avise. Não peça o PDF dos
+autos nem trechos colados na conversa.
+
+Os comandos são relativos à pasta desta skill. Confira:
+
+| Verificação | Se falhar |
+|---|---|
+| `python3 -c "import fitz"` não dá erro | Peça para instalar o PyMuPDF (`requirements.txt`) |
+| `tesseract --list-langs` mostra `por` | Só precisa para o OCR. Peça para instalar o Tesseract com português |
+| O PDF dos autos existe no caminho informado | Pergunte o caminho certo |
+
+### O que a IA faz sem pedir, o que precisa de confirmação e o que nunca faz
+
+| Sem pedir | Só depois de avisar o tempo e ter o ok | Nunca |
+|---|---|---|
+| `extrair.py`, `triagem.py`, `buscar.py`, `ocr.py --juizo` | `ocr.py --paginas` e `ocr.py --tudo` (podem levar horas) | Ler o PDF inteiro dos autos com a IA |
+| Ler `resumo.md`, `despachos.csv`, `indice.csv` e as páginas indicadas dos PDFs gerados | Gravar o relatório do crédito (pergunte sempre a pasta e o nome do arquivo) | Salvar qualquer arquivo do caso dentro da pasta da skill |
+| | | Afirmar valor, data ou decisão sem a folha |
+| | | Enviar os autos ou trechos deles a outros serviços |
+
+### Mapa dos scripts
+
+| Script | Faz | Gera | Usa IA? |
+|---|---|---|---|
+| `scripts/extrair.py AUTOS.pdf PASTA` | Lê o texto e o carimbo de cada página | `PASTA/autos.db` | Não |
+| `scripts/ocr.py AUTOS.pdf PASTA --juizo / --paginas X-Y / --tudo` | OCR das páginas sem texto (pode ser interrompido e retomado) | grava no `autos.db` | Não |
+| `scripts/triagem.py AUTOS.pdf PASTA --cliente --advogado [--aj]` | Classifica as peças | `resumo.md`, `despachos.csv`, `indice.csv`, `juizo.pdf`, `partes-de-interesse.pdf` | Não |
+| `scripts/buscar.py PASTA "termo" [--juizo]` | Busca palavras em todos os autos | saída na tela | Não |
+
+A ordem é sempre: `extrair` → `ocr --juizo` → `triagem` → (`buscar` quando
+precisar) → relatório da IA. Detalhes: `--help` em cada script.
+
+### Termos
+
+- **fls.** (folha): o número da folha que está no carimbo do e-SAJ. Cite sempre
+  as fls., nunca o número da página do PDF, que pode ser diferente.
+- **carimbo**: o texto na margem de cada página com quem assinou, se foi
+  "protocolado" (partes) ou "liberado nos autos" (juízo), a data e o código.
+- **AJ**: administrador(a) judicial. **MP**: Ministério Público.
+- **habilitação / impugnação de crédito**: pedido de um credor para entrar na
+  lista ou para mudar o valor ou a classe de um crédito.
+- **QGC**: quadro geral de credores. **Rateio**: pagamento proporcional aos credores.
+- **Certidão de Publicação de Relação**: certidão com o texto do que saiu no
+  Diário da Justiça (DJE). É onde aparecem os despachos curtos.
+
 ## Como a triagem funciona
 
 Cada página baixada do e-SAJ traz na margem um carimbo assim:
@@ -98,6 +147,11 @@ preciso, as páginas indicadas do `juizo.pdf` e do `partes-de-interesse.pdf`. Mo
 3. **Pendências e prazos em aberto**: o que ainda corre ou espera decisão;
 4. **Despachos gerais que afetam todos os credores** (rateios, pagamentos,
    prazos para dados bancários, editais), com folha.
+
+**Onde salvar o relatório:** sempre pergunte à usuária a pasta e o nome do
+arquivo antes de gravar, mesmo que já tenha salvo um relatório desse processo
+antes. Se ela indicar um arquivo que já existe, acrescente a atualização com a
+data no fim, sem apagar o que estava lá.
 
 Regras:
 

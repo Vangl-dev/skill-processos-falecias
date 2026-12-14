@@ -5,6 +5,26 @@ do administrador judicial e do MP das habilitações de crédito, gera um PDF
 enxuto e permite buscar palavras nas milhares de páginas. As instruções para a IA
 estão em `SKILL.md`.
 
+## Em qual IA usar
+
+Só numa IA que rode comandos neste computador: Claude Code (terminal ou VS
+Code), Codex ou Gemini CLI. Peça, por exemplo: "use a skill falencia nos autos
+/caminho/autos.pdf, cliente Fulana, advogado Beltrano, salvar na pasta do caso".
+
+Não use pelo claude.ai ou pelo ChatGPT no navegador. Os autos têm milhares de
+páginas e são sigilosos, então a triagem é feita pelos scripts, aqui, sem IA. A IA
+só lê o material já filtrado para montar o relatório do crédito.
+
+O que a IA faz sozinha e o que ela pergunta antes:
+
+- roda a extração, a triagem e a busca sem perguntar (alguns minutos);
+- antes do OCR dos volumes digitalizados, que pode levar horas, ela avisa o tempo
+  e espera o seu ok;
+- antes de salvar o relatório do crédito, ela sempre pergunta a pasta e o nome
+  do arquivo; se o arquivo já existe, acrescenta a atualização com a data, sem apagar;
+- tudo que afirma no relatório vem com a folha (fls.);
+- nunca salva arquivos do caso na pasta da skill.
+
 ## Instalar
 
 ```bash

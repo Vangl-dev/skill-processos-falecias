@@ -268,6 +268,15 @@ def main():
             "partes-de-interesse.pdf": [d for d in sel if d["categoria"] not in JUIZO]}
     paginas_pdf = {}
     for nome, lista in pdfs.items():
+        if not lista:
+            # nenhum documento nessa categoria (comum em atualizações curtas):
+            # não há PDF a gerar; um arquivo antigo de outra rodada vai para _anterior/
+            antigo = saida / nome
+            if antigo.exists():
+                (saida / "_anterior").mkdir(exist_ok=True)
+                antigo.rename(saida / "_anterior" / nome)
+            paginas_pdf[nome] = 0
+            continue
         novo, toc = fitz.open(), []
         for d in lista:
             ini = novo.page_count + 1
@@ -299,7 +308,8 @@ def main():
         f.write(f"# Triagem dos autos\n\nArquivo: `{a.pdf}`\n\n")
         f.write(f"Total: {origem.page_count} páginas, {len(docs)} documentos.\n")
         f.write(f"Peças de interesse: {len(sel)} documentos. "
-                + ", ".join(f"`{k}`: {v} páginas" for k, v in paginas_pdf.items()) + ".\n\n")
+                + ", ".join(f"`{k}`: {v} páginas" if v else f"`{k}`: nenhuma peça (não gerado)"
+                            for k, v in paginas_pdf.items()) + ".\n\n")
         f.write("## Documentos por categoria\n\n| Categoria | Documentos | Páginas |\n|---|---:|---:|\n")
         for k, n in cont.most_common():
             f.write(f"| {ROTULO[k]} | {n} | {pags[k]} |\n")
